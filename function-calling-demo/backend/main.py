@@ -2,12 +2,11 @@
 # Function Calling Demo Backend (main.py)
 # -------------------------------------------------------------
 # This file is the entry point for the backend API.
-# It demonstrates how to use Azure OpenAI to call Python functions
-# from natural language using FastAPI.
+# It demonstrates how to use the OpenAI Responses API to call local functions.
 #
 # Key Concepts for Beginners:
 # - How user messages are received and processed
-# - How OpenAI/Azure suggests function calls
+# - How OpenAI suggests function calls
 # - How Python functions are dynamically invoked
 # - How to extend the backend with new functions
 # - How to use environment variables for secure API access
@@ -53,42 +52,17 @@ class ChatResponse(BaseModel):
 
 # This function tells OpenAI what backend functions are available to call
 def get_function_definitions():
-    # Each function has a name, description, and parameters
+    """Responses API function tools with strict JSON schemas."""
     return [
-        {
-            "name": "get_weather",
-            "description": "Get weather forecast for a location.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "location": {"type": "string", "description": "Location name"}
-                },
-                "required": ["location"]
-            }
-        },
-        {
-            "name": "get_events",
-            "description": "Get calendar events for a date.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "date": {"type": "string", "description": "Date in YYYY-MM-DD format"}
-                },
-                "required": ["date"]
-            }
-        },
-        {
-            "name": "translate",
-            "description": "Translate text to a target language.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "text": {"type": "string", "description": "Text to translate"},
-                    "target_lang": {"type": "string", "description": "Target language code"}
-                },
-                "required": ["text", "target_lang"]
-            }
-        }
+        {"type": "function", "name": "get_weather", "description": "Get a sample weather forecast for a location.",
+         "parameters": {"type": "object", "properties": {"location": {"type": "string"}},
+                        "required": ["location"], "additionalProperties": False}, "strict": True},
+        {"type": "function", "name": "get_events", "description": "Get sample calendar events for a date.",
+         "parameters": {"type": "object", "properties": {"date": {"type": "string"}},
+                        "required": ["date"], "additionalProperties": False}, "strict": True},
+        {"type": "function", "name": "translate", "description": "Translate text to a target language.",
+         "parameters": {"type": "object", "properties": {"text": {"type": "string"}, "target_lang": {"type": "string"}},
+                        "required": ["text", "target_lang"], "additionalProperties": False}, "strict": True},
     ]
 
 # Simple health check endpoint
@@ -144,32 +118,12 @@ async def chat_endpoint(request: ChatRequest = Body(..., example={"message": "Wh
         # 1. Send the user's message and available functions to OpenAI
         openai_result = call_openai_api({
             "message": request.message,
-            "functions": get_function_definitions()
+            "functions": get_function_definitions(),
+            "functions_by_name": FUNCTIONS
         })
-        # 2. See if OpenAI wants to call a function
+        # Tool calls are executed and returned to the model inside call_openai_api.
         function_call = openai_result.get("function_call") if openai_result else None
         response_text = openai_result.get("response") if openai_result else ""
-        result = None
-        if function_call:
-            # 3. If a function call is requested, get the function name and arguments
-            func_name = function_call.get("name")
-            args = function_call.get("arguments", {})
-            # Arguments may be a JSON string, so parse if needed
-            if isinstance(args, str):
-                try:
-                    args = json.loads(args)
-                except Exception:
-                    args = {}
-            # 4. Look up the Python function in our registry
-            # To add new functions, simply define them in the functions/ directory
-            # and register them in FUNCTIONS (see functions/__init__.py)
-            func = FUNCTIONS.get(func_name)
-            if func:
-                # 5. Call the function with the provided arguments
-                result = func(**args)
-                response_text = f"Function '{func_name}' called. Result: {result}"
-            else:
-                response_text = f"Function '{func_name}' not found."
         # 6. Build the response object
         chat_response = ChatResponse(response=response_text, function_call=function_call, error=None)
         # Log the response for debugging

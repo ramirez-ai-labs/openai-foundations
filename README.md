@@ -1,27 +1,19 @@
 # OpenAI Tutorials Showcase
 
-This repository contains a collection of OpenAI-powered demo projects:
+Short, runnable OpenAI API demos for function calling and retrieval, with setup instructions in each project README.
 
-## Projects
+## Demos
 
-1. **Function Calling with Chat Models**
-	- FastAPI backend and React frontend demonstrating OpenAI function calling and orchestration.
-	- See [`function-calling-demo/README.md`](function-calling-demo/README.md)
+| Demo | What it shows | Start here |
+|---|---|---|
+| Function calling | Responses API tools with a FastAPI backend and React UI | [Run in 5 minutes](function-calling-demo/README.md#run-in-5-minutes) |
+| RAG on PDFs | Retrieval-augmented Q&A over local PDFs | [Project guide](rag-pdf-demo/README.md) |
+| RAG + vision | Multimodal retrieval over text and images | [Project guide](rag-vision-demo/README.md) |
 
-2. **RAG on PDFs**
-	- Retrieval-Augmented Generation (RAG) demo for Q&A over PDFs.
-	- See [`rag-pdf-demo/README.md`](rag-pdf-demo/README.md)
+For trace-based agent evaluation, see [agent-eval-lab](https://github.com/ramirez-ai-labs/agent-eval-lab).
 
-3. **RAG + GPT-4o Vision**
-	- Multimodal RAG demo using GPT-4o Vision for text and image Q&A.
-	- See [`rag-vision-demo/README.md`](rag-vision-demo/README.md)
+## Repository structure
 
-## Structure
-
-- `notebooks/` – Jupyter notebooks and experiments
-- `shared/` – Utilities for OpenAI API, embeddings, and vector DBs
-- `docs/` – Documentation and workshop materials
-
----
-
-See each project folder for setup and usage instructions.
+- `notebooks/` — API tutorials and experiments
+- `shared/` — reusable API and retrieval utilities
+- Each demo directory — application code and its README

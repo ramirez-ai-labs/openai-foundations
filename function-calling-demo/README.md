@@ -1,118 +1,41 @@
-## Developer Flow & Architecture
+# Function calling with the Responses API
 
-```mermaid
-flowchart TD
-	A[User/Developer] -->|Sends request| B[React Frontend]
-	B -->|API call| C[FastAPI Backend]
-	C -->|Function call orchestration| D[OpenAI API]
-	C -->|Calls| E[Weather API]
-	C -->|Calls| F[Calendar API]
-	C -->|Calls| G[Translation API]
-	D -->|LLM response| C
-	E -->|Weather data| C
-	F -->|Calendar data| C
-	G -->|Translation data| C
-	C -->|Structured response| B
-	B -->|Displays result| A
-```
+![Illustrative preview of the function-calling demo](assets/demo-preview.svg)
 
+A small FastAPI + React example of the complete tool cycle: the model requests a function, the backend executes a local sample function, and its result goes back to the model for a final answer. The weather, calendar, and translation tools return sample data; they do not call external services.
 
+## Run in 5 minutes
 
+Requirements: Python 3.10+, Node.js 18+, and an OpenAI API key.
 
-# OpenAI Function Calling Demo
+1. From this directory, create `backend/.env`:
 
-## Overview
-This project is a full-stack, production-ready demo designed to inspire and empower developers to build advanced AI-powered applications using OpenAI's APIs. It showcases best practices for integrating reasoning models, multimodal capabilities, and agent tools in a modern developer workflow.
+   ```env
+   OPENAI_API_KEY=your-key
+   OPENAI_MODEL=gpt-6-luna
+   ```
 
-## Why This Project?
-- **Inspirational Demo:** Orchestrates function calling with LLMs, integrating real-world APIs (weather, calendar, translation) and handling structured outputs.
-- **Developer Experience:** Features robust error handling, logging, modular code, and reliability patterns to accelerate developer productivity and adoption.
-- **Technical Content:** Includes clear code samples, modular architecture, and documentation to educate and inspire the developer community.
-- **Extensibility:** Built for easy extension—add new tools, APIs, or agent capabilities with minimal friction. Example functions are provided and new ones can be added in minutes.
-- **Responsible AI:** Follows best practices for secure key management, safe API usage, and transparent error reporting.
+2. Install backend dependencies and start the API:
 
-## Skills Demonstrated
-- Full-stack engineering (FastAPI backend, React frontend)
-- API integration and orchestration
-- LLM function calling and structured output handling
-- Logging, monitoring, and error management
-- Developer tooling and productivity scripts (setup, testing, environment management)
-- Technical documentation and code samples
-- Community engagement and feedback-driven improvement
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r backend/requirements.txt
+   (cd backend && uvicorn main:app --reload)
+   ```
 
-## Project Structure
-- `backend/` — FastAPI app, OpenAI integration, modular functions (weather, calendar, translation), logging, and utility scripts
-- `frontend/` — React app with a modern UI for interacting with the backend and visualizing results
+3. In another terminal, start the UI:
 
-## Getting Started
+   ```bash
+   cd frontend
+   npm install
+   npm start
+   ```
 
-### How to Run the Backend (FastAPI)
-1. Open a terminal and activate your Python environment.
-2. Install dependencies:
-	```sh
-	pip install -r backend/requirements.txt
-	```
-3. Start the FastAPI backend:
-	```sh
-	uvicorn backend.main:app --reload
-	```
-4. The API will be available at `http://localhost:8000`.
+4. Ask “What is the weather in Paris?” at `http://localhost:3000`. The response shows the tool call and the final answer. The API docs are at `http://localhost:8000/docs`.
 
-### How to Run the Frontend (React)
-1. Open a terminal and navigate to the `frontend/` folder:
-	```sh
-	cd frontend
-	```
-2. Install dependencies:
-	```sh
-	npm install
-	```
-3. Start the React app:
-	```sh
-	npm start
-	```
-4. The frontend will be available at `http://localhost:3000`.
+Set `OPENAI_MODEL` to another model available to your API project if needed. The model default is the current cost-efficient GPT-6 Luna model.
 
-Both apps should be running for full functionality.
+## How it works
 
-This project is designed to:
-- Inspire developers with practical, production-ready AI demos and sample apps
-- Educate through clear, high-quality technical content, tutorials, and code samples
-- Accelerate adoption of OpenAI APIs and best practices
-- Foster a vibrant developer ecosystem by making it easy to extend, remix, and build upon
-- Demonstrate best practices for developer enablement, error handling, and responsible AI
-
-## Next Steps & Extensions
-- Add more sample tools and agent integrations (e.g., multimodal, Codex, custom agents)
-- Write tutorials and blog posts based on this repo
-- Engage with the developer community for feedback and improvement
-- Showcase at developer events and online platforms
-
-## Backend Unit Testing
-
-Unit tests are provided for backend modules to ensure reliability and developer confidence.
-
-**Test Coverage:**
-- FastAPI endpoints (e.g., `/health`)
-- OpenAI client wrapper
-- Utility functions (logging)
-
-**How to Run Tests:**
-1. Activate your Python environment and install dependencies:
-	```sh
-	pip install -r backend/requirements.txt
-	pip install pytest
-	```
-2. From the `function-calling-demo` directory, run:
-	```sh
-	PYTHONPATH=backend pytest backend/tests
-	```
-3. All tests in `backend/tests/` will be discovered and executed.
-
-**How to Extend:**
-- Add new test files in `backend/tests/` for additional modules or features.
-- Use `pytest` and `unittest.mock` for mocking APIs and dependencies.
-
-Unit testing is essential for production readiness and developer enablement. Contributions and new tests are welcome!
-
----
+`backend/main.py` defines strict function schemas. `backend/openai_client.py` calls `client.responses.create`, executes returned function calls through the local registry, sends `function_call_output` items back using `previous_response_id`, and stops after five tool turns. The browser only talks to FastAPI; the API key stays on the backend.
