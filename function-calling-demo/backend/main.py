@@ -19,9 +19,14 @@
 from fastapi import FastAPI, Request
 from pydantic import BaseModel
 from typing import Optional
-from functions import FUNCTIONS
-from openai_client import call_openai_api
-from utils import log_request, log_response, log_error
+if __package__:
+    from .functions import FUNCTIONS
+    from .openai_client import call_openai_api
+    from .utils import log_request, log_response, log_error
+else:
+    from functions import FUNCTIONS
+    from openai_client import call_openai_api
+    from utils import log_request, log_response, log_error
 from fastapi.middleware.cors import CORSMiddleware
 import json
 
@@ -47,7 +52,7 @@ class ChatRequest(BaseModel):
 # This model defines what a chat response looks like
 class ChatResponse(BaseModel):
     response: str
-    function_call: Optional[dict] = None
+    function_call: Optional[list[dict]] = None
     error: Optional[str] = None
 
 # This function tells OpenAI what backend functions are available to call

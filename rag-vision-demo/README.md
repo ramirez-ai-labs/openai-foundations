@@ -1,13 +1,17 @@
-## Ingestion & Vision Process
+# RAG Vision Scaffold
 
-The ingestion of images and vision documents is an offline, decoupled process. Uploaded images are stored, and you can run ingestion scripts to process new files and make them available for multimodal querying.
+The frontend and backend provide an image upload flow. The Q&A endpoint returns a placeholder, and the retrieval and vision pipeline below is planned.
+
+## Planned ingestion and vision
+
+The proposed ingestion pipeline processes uploaded images offline and indexes them for multimodal querying.
 
 ### What Ingestion Does
 - Stores images and metadata
 - Generates embeddings and vision features using OpenAI GPT-4o
 - Stores results for retrieval and Q&A
 
-### How to Run Ingestion
+### Intended ingestion workflow
 1. Place your image(s) in the `backend/data/` folder (upload via UI or manually).
 2. Activate your Python environment:
 	```sh
@@ -21,8 +25,7 @@ The ingestion of images and vision documents is an offline, decoupled process. U
 
 After ingestion, you can query the processed images using the web UI.
 
-# RAG Vision Demo
-## Architecture
+## Proposed architecture
 ```mermaid
 flowchart TD
 	 User[User/Developer] -->|Uploads Image| Frontend[React Frontend]
@@ -38,7 +41,7 @@ flowchart TD
 ```
 
 ## Overview
-This project demonstrates Retrieval-Augmented Generation (RAG) on images and vision documents using OpenAI GPT-4o, FastAPI, and React. It is designed to showcase advanced developer experience, best practices, and full-stack multimodal AI integration.
+This scaffold explores a design for retrieval over images and vision documents using FastAPI and React. It is designed to showcase advanced developer experience, best practices, and full-stack multimodal AI integration.
 
 ## Why This Project?
 - **Multimodal AI Integration:** Combines FastAPI backend, React frontend, and OpenAI GPT-4o APIs for seamless developer workflow.
