@@ -9,6 +9,7 @@ from openai import OpenAI
 load_dotenv()
 
 MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+MAX_TOOL_TURNS = 5
 
 
 def call_openai_api(payload):
@@ -21,10 +22,12 @@ def call_openai_api(payload):
         tools=tools,
     )
     called = []
-    for _ in range(5):
+    for turn in range(MAX_TOOL_TURNS + 1):
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
             return {"function_call": called or None, "response": response.output_text}
+        if turn == MAX_TOOL_TURNS:
+            break
 
         outputs = []
         for call in calls:

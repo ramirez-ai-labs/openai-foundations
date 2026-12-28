@@ -21,7 +21,7 @@ Requirements: Python 3.10+, Node.js 18+, and an OpenAI API key.
    python -m venv .venv
    source .venv/bin/activate
    pip install -r backend/requirements.txt
-   (cd backend && uvicorn main:app --reload)
+   uvicorn backend.main:app --reload
    ```
 
 3. In another terminal, start the UI:
@@ -35,6 +35,16 @@ Requirements: Python 3.10+, Node.js 18+, and an OpenAI API key.
 4. Ask “What is the weather in Paris?” at `http://localhost:3000`. The response shows the tool call and the final answer. The API docs are at `http://localhost:8000/docs`.
 
 Set `OPENAI_MODEL` to another model available to your API project if needed. The model default is the current cost-efficient GPT-6 Luna model.
+
+## Run the backend tests
+
+From `function-calling-demo/` after installing backend dependencies:
+
+```bash
+python -m pytest backend/tests
+```
+
+The test suite uses a mocked Responses API and runs without credentials.
 
 ## How it works
 
