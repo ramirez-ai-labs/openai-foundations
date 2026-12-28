@@ -1,29 +1,26 @@
 # RAG Vision Scaffold
 
-The frontend and backend provide an image upload flow. The Q&A endpoint returns a placeholder, and the retrieval and vision pipeline below is planned.
+The React UI uploads images to a FastAPI backend. The backend stores files locally, tracks uploads in memory, and returns a placeholder from the Q&A endpoint. The retrieval index, ingestion script, and live vision calls are planned.
 
-## Planned ingestion and vision
+## Run locally
 
-The proposed ingestion pipeline processes uploaded images offline and indexes them for multimodal querying.
+From `rag-vision-demo/backend/`, install the backend requirements and the multipart upload dependency:
 
-### What Ingestion Does
-- Stores images and metadata
-- Generates embeddings and vision features using OpenAI GPT-4o
-- Stores results for retrieval and Q&A
+```bash
+python -m pip install -r requirements.txt python-multipart
+uvicorn main:app --reload
+```
 
-### Intended ingestion workflow
-1. Place your image(s) in the `backend/data/` folder (upload via UI or manually).
-2. Activate your Python environment:
-	```sh
-	source openai-env/bin/activate
-	```
-3. Run the ingestion script (if provided):
-	```sh
-	python backend/ingest.py
-	```
-4. The script will process all images in `data/`, extract features, embed, and store results for retrieval.
+Set `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_API_BASE`, and `AZURE_OPENAI_API_VERSION` in the backend environment or a local `.env` before starting FastAPI. The scaffold constructs the Azure client at startup.
 
-After ingestion, you can query the processed images using the web UI.
+From `rag-vision-demo/frontend/` in a second terminal:
+
+```bash
+npm ci
+npm start
+```
+
+Use `http://localhost:8000/docs` to try the upload and query endpoints from the backend's own origin. The React app runs at `http://localhost:3000` and needs a local proxy or backend CORS configuration to call those endpoints from the browser.
 
 ## Proposed architecture
 ```mermaid
@@ -39,74 +36,3 @@ flowchart TD
 	 Backend -->|Return answer| Frontend
 	 Frontend -->|Display answer| User
 ```
-
-## Overview
-This scaffold explores a design for retrieval over images and vision documents using FastAPI and React. It is designed to showcase advanced developer experience, best practices, and full-stack multimodal AI integration.
-
-## Why This Project?
-- **Multimodal AI Integration:** Combines FastAPI backend, React frontend, and OpenAI GPT-4o APIs for seamless developer workflow.
-- **Developer Experience:** Features robust error handling, clear UI feedback, modular code, and onboarding documentation.
-- **Best Practices:** Demonstrates CORS handling, decoupled ingestion, and scalable architecture.
-- **Extensibility:** Easily add new image/document types, models, or retrieval strategies.
-- **Production Readiness:** Follows patterns for reliability, security, and maintainability.
-
-## Skills Demonstrated
-- FastAPI backend engineering
-- React frontend development
-- OpenAI GPT-4o API integration (Vision)
-- Retrieval-Augmented Generation (RAG) pipeline
-- Error handling and user feedback
-- Technical documentation and onboarding
-- Developer enablement and best practices
-
-## Getting Started
-
-### Backend Setup (FastAPI)
-1. Activate your Python environment:
-	```sh
-	source openai-env/bin/activate
-	```
-2. Install dependencies:
-	```sh
-	pip install -r requirements.txt
-	```
-3. Start the backend:
-	```sh
-	uvicorn main:app --reload
-	```
-
-### Frontend Setup (React)
-1. Install dependencies:
-	```sh
-	cd rag-vision-demo/frontend
-	npm install
-	```
-2. Start the frontend:
-	```sh
-	npm start
-	```
-
-### Usage
-- Upload an image using the web UI.
-- Ask questions about the uploaded images.
-- Answers are generated using multimodal RAG and OpenAI GPT-4o Vision.
-
-## Developer Experience Highlights
-- **Error Handling:** Clear feedback for upload and query errors in the UI.
-- **CORS:** Seamless frontend-backend integration.
-- **Modular Code:** Easy to extend and maintain.
-- **Documentation:** Step-by-step onboarding for new developers.
-
-## Onboarding Steps
-1. Clone the repository and set up Python/Node environments.
-2. Configure your OpenAI/Azure credentials in `.env`.
-3. Run backend and frontend as described above.
-4. Explore the codebase: backend (`main.py`), frontend (`src/App.js`).
-5. Review the Mermaid diagram for architecture understanding.
-6. Extend the pipeline or UI as needed for your use case.
-
-## Contact & Community
-For questions, feedback, or collaboration, open an issue or reach out via GitHub.
-
----
-This project demonstrates full-stack multimodal AI integration, robust error handling, and a developer-friendly workflow.

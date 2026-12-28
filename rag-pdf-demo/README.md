@@ -1,6 +1,10 @@
+# RAG PDF Demo
+
+> The ingestion script and API currently use separate in-memory Chroma clients. Running ingestion in a separate process does not populate the API's collection. End-to-end Q&A over uploaded PDFs requires a shared persistent collection and matching embedding configuration.
+
 ## Ingestion Process
 
-The ingestion of PDFs is an offline, decoupled process. This means uploaded PDFs are stored, and you must run the ingestion script separately to process new documents and make them available for querying.
+The separate ingestion script demonstrates chunking PDFs and embedding them with Azure OpenAI.
 
 ### What Ingestion Does
 - Splits PDFs into text chunks
@@ -13,22 +17,19 @@ The ingestion of PDFs is an offline, decoupled process. This means uploaded PDFs
 	```sh
 	source openai-env/bin/activate
 	```
-3. Run the ingestion script:
+3. From `rag-pdf-demo/backend/`, run the ingestion script with an Azure embedding deployment configured via `AZURE_OPENAI_DEPLOYMENT`:
 	```sh
-	python backend/ingest.py
+	python ingest.py
 	```
-4. The script will process all PDFs in `data/`, chunk them, embed them, and store results in ChromaDB.
+4. The script processes PDFs in `backend/data/` and stores results in Chroma for the lifetime of the ingestion process.
 
-After ingestion, you can query the processed documents using the web UI.
-
-# RAG PDF Demo
-## Architecture
+## Intended architecture
 ```mermaid
 flowchart TD
 	 User[User/Developer] -->|Uploads PDF| Frontend[React Frontend]
 	 Frontend -->|POST /upload| Backend[FastAPI Backend]
 	 Backend -->|Save PDF| Data[Local Storage]
-	 Backend -->|Trigger ingestion| ChromaDB[ChromaDB]
+	 Backend -->|Run ingestion separately| ChromaDB[ChromaDB]
 	 Frontend -->|Ask question| Backend
 	 Backend -->|Query ChromaDB| ChromaDB
 	 Backend -->|Call OpenAI| OpenAI[AzureOpenAI]
@@ -59,6 +60,9 @@ This project demonstrates Retrieval-Augmented Generation (RAG) on PDFs using Ope
 ## Getting Started
 
 ### Backend Setup (FastAPI)
+
+Run these commands from `rag-pdf-demo/backend/`. The API uses `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_API_BASE`, `AZURE_OPENAI_API_VERSION`, and an Azure chat deployment in `AZURE_OPENAI_DEPLOYMENT` when handling queries.
+
 1. Activate your Python environment:
 	```sh
 	source openai-env/bin/activate
@@ -85,8 +89,7 @@ This project demonstrates Retrieval-Augmented Generation (RAG) on PDFs using Ope
 
 ### Usage
 - Upload a PDF using the web UI.
-- Ask questions about the uploaded PDFs.
-- Answers are generated using RAG and OpenAI.
+- The query endpoint demonstrates retrieval and answer generation. It needs the shared collection described above to answer from ingested PDFs.
 
 ## Developer Experience Highlights
 - **Error Handling:** Clear feedback for upload and query errors in the UI.
@@ -106,4 +109,4 @@ This project demonstrates Retrieval-Augmented Generation (RAG) on PDFs using Ope
 For questions, feedback, or collaboration, open an issue or reach out via GitHub.
 
 ---
-This project demonstrates full-stack AI integration, robust error handling, and a developer-friendly workflow.
+Use the upload and ingestion components independently while the shared retrieval store is being connected.

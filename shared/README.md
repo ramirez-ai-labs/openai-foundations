@@ -1,8 +1,3 @@
 # Shared Utilities
 
-This folder contains reusable code for OpenAI API calls, vector DB operations, and more.
-
-- `openai_client.py`: OpenAI API wrapper
-- `vector_db.py`: Vector database utilities
-
-Use these modules in your demo projects for consistency and maintainability.
+The demos keep their API and retrieval code in their own backends. See the [Responses API client](../function-calling-demo/backend/openai_client.py) and [PDF ingestion example](../rag-pdf-demo/backend/ingest.py).
