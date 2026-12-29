@@ -4,7 +4,7 @@
 
 A small FastAPI + React example of the complete tool cycle: the model requests a function, the backend executes a local sample function, and its result goes back to the model for a final answer. The weather, calendar, and translation tools return sample data; they do not call external services.
 
-For a five-minute walkthrough of this demo and a trace-based agent evaluation, see the [portfolio walkthrough](https://github.com/ramirez-ai-labs/agent-eval-lab/blob/codex/add-five-minute-portfolio-walkthrough/DEMO_WALKTHROUGH.md).
+For a five-minute walkthrough of this demo and a trace-based agent evaluation, see the [portfolio walkthrough](https://github.com/ramirez-ai-labs/agent-eval-lab/blob/main/DEMO_WALKTHROUGH.md).
 
 ## Run in 5 minutes
 
