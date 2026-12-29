@@ -11,6 +11,7 @@ Short, runnable OpenAI API demos for function calling and retrieval, with setup 
 | RAG vision scaffold | Image upload flow and a placeholder Q&A endpoint | [Project status](rag-vision-demo/README.md) |
 
 For trace-based agent evaluation, see [agent-eval-lab](https://github.com/ramirez-ai-labs/agent-eval-lab).
+See the [five-minute portfolio walkthrough](https://github.com/ramirez-ai-labs/agent-eval-lab/blob/codex/add-five-minute-portfolio-walkthrough/DEMO_WALKTHROUGH.md) for a short presentation of the function-calling demo and its evaluated trace example.
 
 ## Repository structure
 
